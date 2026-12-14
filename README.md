@@ -12,6 +12,9 @@ Localhost runs a private demo. Hosted pages connect to the shared Cloudflare Wor
 casts and skips stay in your browser. See [the worker guide](worker/README.md)
 to deploy your own river.
 
+The river starts in amber-on-black terminal ASCII. Select **Green** or **Amber** to change the text color. Select **Pixel** to switch to pixel art
+or **ASCII** to switch back. The browser remembers your choice.
+
 ## Running locally
 
 ```
@@ -39,6 +42,7 @@ endpoint, are in [`worker/README.md`](worker/README.md).
 ## Files
 
 - `index.html` — the client: layout, animation loop, cast/skip UI
+- `ascii.js` — character-based landscape and animated current
 - `river.js` — pixel landscape, current and splashes
 - `physics.js` — pure functions for pebble lifespan, size, and fall speed
 - `worker/` — the optional Cloudflare Worker + D1 schema for a shared backend

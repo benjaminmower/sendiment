@@ -1,7 +1,9 @@
+import { asciiRiver } from './ascii.js';
+
 // Draw at a low, integer resolution and let CSS enlarge the pixels.
 export const waterline = 0.49;
 
-export function landscape(canvas) {
+export function landscape(canvas, ascii) {
   const screen = canvas.getContext('2d');
   const backdrop = document.createElement('canvas');
   const mountains = document.createElement('canvas');
@@ -109,9 +111,21 @@ export function landscape(canvas) {
     last = -1;
   }
 
+  let renderText;
+  function resize() {
+    last = -1;
+    if (ascii) renderText = asciiRiver(canvas, waterline);
+    else {
+      renderText = null;
+      paint();
+    }
+  }
+
   function draw(time) {
     if (time-last < 1/24) return;
     last = time;
+    while (splashes.length && time-splashes[0].start >= .64) splashes.shift();
+    if (renderText) return renderText(time,splashes);
     ctx = screen;
     ctx.drawImage(backdrop,0,0);
     seed = 149;
@@ -170,14 +184,24 @@ export function landscape(canvas) {
     for (let i=splashes.length-1; i>=0; i--) {
       const {x,start} = splashes[i];
       const age = (time-start)/.64;
-      if (age>=1) { splashes.splice(i,1); continue; }
+
       for (let j=-6; j<=6; j++) {
         rect(x*w+age*j*4,line-(10+j*j%17)*4*age*(1-age),1,2,'#fff6cc');
       }
       for (const sign of [-1,1]) rect(x*w+sign*age*28-4,line+2,8,1,'#fff6cc');
     }
   }
-  paint();
-  addEventListener('resize', () => { paint(); draw(0); });
-  return { draw, splash: (x,start) => splashes.push({x,start}) };
+  function repaint() {
+    const time = Math.max(0,last);
+    resize();
+    draw(time);
+  }
+  repaint();
+  addEventListener('resize', repaint);
+  return {
+    draw,
+    repaint,
+    setAscii(enabled) { ascii = enabled; repaint(); },
+    splash: (x,start) => splashes.push({x,start})
+  };
 }
