@@ -5,88 +5,58 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Sendiment</title>
 <style>
-:root{
-  --water-top:#eef4f6; --water-deep:#d7e4ea; --ink:#2c3a40; --ink-soft:#6b7d85;
-  --pebble-bg:#fbfdfe; --pebble-edge:#b9c9d1; --ripple:#1d9e75; --bar:#f6fafb;
-}
-@media (prefers-color-scheme: dark){
-  :root{
-    --water-top:#0d1a20; --water-deep:#060e13; --ink:#d6e2e8; --ink-soft:#7d929c;
-    --pebble-bg:#152730; --pebble-edge:#2e4652; --ripple:#2bbd8f; --bar:#0f1e25;
-  }
-}
 *{box-sizing:border-box;margin:0}
-html,body{height:100%; height:100dvh}
-body{
-  background:var(--water-deep);
-  background:linear-gradient(var(--water-top),var(--water-deep));
-  color:var(--ink); font-family:system-ui,sans-serif; overflow:hidden;
-}
-#river{position:fixed; inset:calc(74px + env(safe-area-inset-top, 0px)) 0 env(safe-area-inset-bottom, 0px) 0; overflow:hidden}
-.pebble{
-  position:absolute; max-width:min(300px,72vw); padding:10px 18px;
-  background:var(--pebble-bg); border:1px solid var(--pebble-edge);
-  border-radius:20px; font:italic 15px/1.55 Georgia,'Times New Roman',serif;
-  cursor:pointer; user-select:none; -webkit-user-select:none;
-  transition:transform .5s ease, border-color .5s, opacity .8s; will-change:top;
-}
-.pebble.skipped{border-color:var(--ripple)}
-.pebble.ai{border-style:dashed; border-color:var(--ripple)}
-#bar{
-  position:fixed; left:0; right:0; top:0; height:calc(74px + env(safe-area-inset-top, 0px));
-  padding-top:env(safe-area-inset-top, 0px); background:var(--bar);
-  border-bottom:1px solid var(--pebble-edge); display:flex; gap:10px;
-  align-items:center; padding-left:14px; padding-right:14px;
-}
-#thought{
-  flex:1; height:44px; padding:0 16px; border-radius:22px;
-  border:1px solid var(--pebble-edge); background:var(--pebble-bg); color:var(--ink);
-  font:italic 16px Georgia,serif; outline:none;
-}
-#thought::placeholder{color:var(--ink-soft)}
-#castBtn{
-  height:44px; padding:0 22px; border-radius:22px; border:none;
-  background:var(--ink); color:var(--water-top); font:600 14px system-ui,sans-serif;
-  cursor:pointer;
-}
-#castBtn:disabled{opacity:.4; cursor:default}
-#helpBtn{
-  width:36px; height:36px; border-radius:50%; border:1px solid var(--pebble-edge);
-  background:var(--pebble-bg); color:var(--ink-soft); font:italic 15px Georgia,serif;
-  cursor:pointer; flex:none;
-}
-#helpCard{
-  position:fixed; top:calc(86px + env(safe-area-inset-top, 0px)); right:14px; max-width:min(280px,80vw);
-  padding:14px 16px; border-radius:14px; background:var(--pebble-bg);
-  border:1px solid var(--pebble-edge); font:italic 14px/1.55 Georgia,serif;
-  color:var(--ink); box-shadow:0 6px 20px rgba(0,0,0,.15); display:none;
-}
+body{background:#101731;color:#fff5db;font:16px/1.5 "Courier New",monospace;overflow:hidden}
+canvas,#river{position:fixed;inset:0;width:100%;height:100%;image-rendering:pixelated}
+#river{overflow:hidden}
+header{position:fixed;inset:calc(20px + env(safe-area-inset-top)) 5vw auto;display:flex;align-items:center;gap:12px}
+h1{display:flex;align-items:center;gap:12px;font-size:clamp(21px,3vw,30px);letter-spacing:-1px;text-shadow:0 3px #34214e;margin-right:auto}
+svg{width:1.3em;fill:currentColor;shape-rendering:crispEdges}
+h1 svg{color:#ffbb94;filter:drop-shadow(0 3px #34214e)}
+button,input{font:inherit;color:inherit;border:none;background:none}
+button{cursor:pointer;font-weight:bold}
+button:focus-visible,#bar:focus-within{outline:2px solid #ffdea4;outline-offset:4px}
+header button{width:38px;height:38px;display:grid;place-items:center;background:#241b4e88;border:2px solid #ffe6df88;font-size:20px}
+[hidden]{display:none}
+header button:hover{background:#422e6a}
+#bar,#helpCard{position:fixed;background:#141631f7;border:2px solid #a895c5;box-shadow:0 0 0 4px #100e2b,0 7px #08091d}
+#bar{left:50%;transform:translateX(-50%);bottom:calc(7% + env(safe-area-inset-bottom));display:flex;width:min(550px,89vw);padding:7px}
+#thought{flex:1;min-width:0;padding:0 12px;outline:none}
+#thought::placeholder{color:#c9bcd8}
+#castBtn{display:flex;gap:10px;align-items:center;padding:10px 18px;background:#ffb58c;color:#341d47;box-shadow:inset 0 -4px #db746b,inset 0 3px #ffdda9}
+#castBtn:hover{background:#ffd29f}
+#castBtn:disabled{opacity:.6}
+#helpCard{top:calc(78px + env(safe-area-inset-top));right:5vw;width:min(350px,90vw);max-height:66vh;overflow:auto;padding:18px;display:none}
 #helpCard.open{display:block}
-#helpCard small{
-  display:block; margin-top:10px; padding-top:10px; border-top:1px solid var(--pebble-edge);
-  font-size:12px; color:var(--ink-soft); font-style:normal;
+#helpCard small{display:block;margin-top:12px;color:#c9bcd8}
+#helpCard a{color:#ffbd95}
+#note{position:fixed;bottom:calc(7% + 76px + env(safe-area-inset-bottom));width:100%;text-align:center;font-size:14px;text-shadow:1px 2px #101731;pointer-events:none}
+.pebble{position:absolute;left:0;top:0;max-width:min(460px,80vw);width:max-content;padding:10px;overflow-wrap:anywhere;
+  text-align:center;line-height:1.3;user-select:none;text-shadow:0 2px #151332,1px 0 #151332,-1px 0 #151332,0 -1px #151332,0 2px 6px #161534}
+.stone{position:absolute;left:0;top:0;width:28px;height:18px;pointer-events:none;filter:drop-shadow(0 3px #221939)}
+.pebble.skipped{color:#ffda8e}
+.pebble.ai{text-decoration:underline dashed #87dee7;text-underline-offset:4px}
+@media(max-width:520px){
+  header{gap:7px}
+  #castBtn{padding:10px;gap:5px}
+  #thought{padding:0 5px}
+  .pebble{font-size:14px}
 }
-#helpCard a{color:var(--ripple)}
-#note{
-  position:fixed; top:calc(86px + env(safe-area-inset-top, 0px)); left:0; right:0; text-align:center;
-  font-size:12px; color:var(--ink-soft); pointer-events:none;
-}
-.sinker{
-  position:fixed; left:50%; transform:translateX(-50%); top:calc(86px + env(safe-area-inset-top, 0px));
-  font:italic 15px Georgia,serif; color:var(--ink-soft);
-  animation:sink 1.6s ease-in forwards; pointer-events:none; max-width:72vw;
-}
-@keyframes sink{to{transform:translateX(-50%) translateY(46vh) scale(.55); opacity:0}}
-@media (prefers-reduced-motion: reduce){ .sinker{animation:none; opacity:0} }
 </style>
 </head>
 <body>
-<div id="note"></div>
+<canvas aria-hidden="true"></canvas>
 <div id="river" aria-live="off"></div>
-<div id="bar">
-  <input id="thought" maxlength="280" placeholder="cast a thought — it sinks and is gone" aria-label="Cast a thought">
-  <button id="castBtn">cast</button>
+<header>
+  <h1><svg viewBox="0 0 20 14" aria-hidden="true"><path id="wave" d="M0 3h3V1h5v2h4V1h5v2h3v2h-4V3h-3v2H7V3H4v2H0z"/><use href="#wave" y="4"/><use href="#wave" y="8"/></svg>sendiment</h1>
+  <button id="motion" aria-label="Play river" hidden>▶</button>
+  <button id="sound" aria-label="River sounds" aria-pressed="false"><svg viewBox="0 0 20 16" aria-hidden="true"><path d="M1 5h4V3h2V1h2v14H7v-2H5v-2H1z"/><path id="soundIcon" d="M12 5h2v2h2V5h2v2h-2v2h2v2h-2V9h-2v2h-2V9h2V7h-2z"/></svg></button>
   <button id="helpBtn" aria-label="What is this?" aria-expanded="false">?</button>
+</header>
+<div id="note" role="status"></div>
+<div id="bar">
+  <input id="thought" maxlength="280" placeholder="Cast a thought..." aria-label="Cast a thought">
+  <button id="castBtn">Cast <svg viewBox="0 0 16 12" aria-hidden="true"><path d="M1 5h2V3h3V2h5v1h2v2h2v4h-2v1H3V9H1z"/><path fill="#ffdaab" d="M4 5h2V4h4v1H7v1H4z"/></svg></button>
 </div>
 <div id="helpCard" role="note">
   cast a thought into the river of consciousness. it drifts, it sinks,
@@ -100,14 +70,13 @@ body{
 </div>
 
 <script type="module">
-import { expiresAt, sizeOf, speedOf } from './physics.js';
+import { landscape, waterline } from './river.js';
+import { expiresAt, sizeOf } from './physics.js';
 
-/* ------------------------------------------------------------------
-   Point this at your deployed worker, e.g.
-     const API = 'https://sendiment.yourname.workers.dev';
-   Leave it empty ('') to run the local demo river with no backend.
------------------------------------------------------------------- */
-const API = 'https://sendiment.bronco-cad.workers.dev';
+// Keep local previews private. Hosted pages use the shared river.
+const localPreview = ['localhost','127.0.0.1','[::1]'].includes(location.hostname);
+const demo = localPreview || new URLSearchParams(location.search).has('demo');
+const API = demo ? '' : 'https://sendiment.bronco-cad.workers.dev';
 
 const river = document.getElementById('river');
 const note = document.getElementById('note');
@@ -126,7 +95,7 @@ document.addEventListener('click', (e) => {
     helpBtn.setAttribute('aria-expanded', 'false');
   }
 });
-const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 const lsGet = k => { try { return localStorage.getItem(k); } catch { return null; } };
 const lsSet = (k,v) => { try { localStorage.setItem(k,v); } catch {} };
@@ -161,26 +130,85 @@ const shown = new Set();
 // cast after it opened.
 let cursor = Date.now();
 
-function spawn(pebble) {
-  const el = document.createElement('div');
+const scene = landscape(document.querySelector('canvas'));
+const sound = document.getElementById('sound');
+const icon = document.getElementById('soundIcon');
+const mutedIcon = icon.getAttribute('d');
+let audio;
+sound.onclick = async () => {
+  if (!audio) {
+    audio = new AudioContext();
+    const buffer = audio.createBuffer(1, audio.sampleRate * 5, audio.sampleRate);
+    const samples = buffer.getChannelData(0);
+    for (let i=0; i<samples.length; i++) samples[i] = Math.random()*2-1;
+    const stream = audio.createBufferSource();
+    stream.buffer = buffer;
+    stream.loop = true;
+    const filter = audio.createBiquadFilter();
+    filter.frequency.value = 680;
+    const volume = audio.createGain();
+    volume.gain.value = .075;
+    stream.connect(filter).connect(volume).connect(audio.destination);
+    stream.start();
+    await audio.resume();
+  } else if (audio.state === 'running') await audio.suspend();
+  else await audio.resume();
+  sound.setAttribute('aria-pressed', String(audio.state === 'running'));
+  icon.setAttribute('d', audio.state === 'running' ? 'M11 5h2v6h-2zM14 2h2v2h-2zM16 4h2v8h-2zM14 12h2v2h-2z' : mutedIcon);
+};
+
+const staticThoughts = new WeakMap();
+let staticSlot = 0;
+function spawn(pebble, age = 0) {
+  const el = document.createElement('button');
   el.className = 'pebble';
   el.textContent = pebble.body;
-  el.style.left = (6 + Math.random() * 88) + '%';
-  const p = { id: pebble.id, el, y: -70, skips: pebble.skips || 0 };
-  p.speed = speedOf(p.skips) * (0.9 + Math.random() * 0.25);
-  el.style.transform = `scale(${sizeOf(p.skips).toFixed(2)})`;
+  const p = {
+    id: pebble.id, el, age, skips: pebble.skips || 0,
+    lane: .55 + Math.random()*.36,
+    lifetime: 10 + Math.random()*6,
+    distance: .38 + Math.random()*.65,
+    depth: .09 + Math.random()*.22,
+    waves: 1 + Math.random()*1.7,
+    phase: Math.random()*Math.PI*2
+  };
+  if (p.skips) el.style.fontSize = Math.min(1.35,sizeOf(p.skips)) + 'em';
+  el.disabled = !p.id || ownIds.has(p.id) || skippedIds.has(p.id);
+  if (el.disabled) el.style.cursor = 'default';
   if (skippedIds.has(p.id)) el.classList.add('skipped');
   if (pebble.source === 'ai') el.classList.add('ai');
   el.addEventListener('click', () => doSkip(p));
+  if (!reduced && !age) {
+    const button = castBtn.getBoundingClientRect();
+    const fromComposer = !p.id || ownIds.has(p.id);
+    p.launch = {
+      x: fromComposer ? (button.left + button.width/2)/innerWidth : 1.05,
+      y: fromComposer ? (button.top + button.height/2)/innerHeight : waterline,
+      hops: 2 + Math.floor(Math.random()*3),
+      height: .09 + Math.random()*.07,
+      span: .12 + Math.random()*.12
+    };
+    p.stone = document.createElement('div');
+    p.stone.className = 'stone';
+    p.stone.innerHTML = `<svg viewBox="0 0 14 9" width="28" height="18" style="width:100%" aria-hidden="true">
+      <path fill="#271e46" d="M0 3h2V1h2V0h6v1h2v2h2v4h-2v1h-2v1H3V8H1V7H0z"/>
+      <path fill="#9e86a3" d="M1 4h2V2h2V1h4v1h2v2h2v2h-2v1H3V6H1z"/>
+      <path fill="#ffdbaf" d="M3 3h2V2h4v1H6v1H3z"/>
+      <path fill="#5a5078" d="M4 6h4V5h3V4h1v2h-2v1H4z"/>
+    </svg>`;
+    river.appendChild(p.stone);
+    el.style.visibility = 'hidden';
+  }
   river.appendChild(el);
-
   if (reduced) {
-    el.style.top = (10 + Math.random() * 60) + '%';
-    el.style.opacity = '0';
-    requestAnimationFrame(() => { el.style.opacity = '1'; });
-    setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 900); }, 9000);
+    el.style.left = '50%';
+    el.style.transform = 'translateX(-50%)';
+    el.style.top = (28 + staticSlot++ % 3 * 18) + '%';
+    staticThoughts.set(el,p);
+    p.timeout = setTimeout(() => el.remove(), 9000);
   } else {
     falling.push(p);
+    position(p, 0);
   }
 }
 
@@ -189,8 +217,12 @@ function doSkip(p) {
   skippedIds.add(p.id); saveSet('snd_skipped', skippedIds);
   p.skips += 1;
   p.el.classList.add('skipped');
-  p.el.style.transform = `scale(${sizeOf(p.skips).toFixed(2)})`;
-  p.speed = speedOf(p.skips);
+  p.el.disabled = true;
+  p.el.style.cursor = 'default';
+  if (!reduced) {
+    p.beforeSkip = {age:p.age, x:p.x/innerWidth, y:p.y/innerHeight};
+    p.bounce = 0;
+  }
   if (API) {
     fetch(API + '/skip', {
       method: 'POST',
@@ -210,27 +242,142 @@ function undoSkip(p, message) {
   skippedIds.delete(p.id); saveSet('snd_skipped', skippedIds);
   p.skips = Math.max(0, p.skips - 1);
   p.el.classList.remove('skipped');
-  p.el.style.transform = `scale(${sizeOf(p.skips).toFixed(2)})`;
-  p.speed = speedOf(p.skips);
+  p.el.disabled = false;
+  p.el.style.cursor = '';
+  if (p.beforeSkip) {
+    p.age = p.beforeSkip.age;
+    p.bounce = undefined;
+    p.origin = undefined;
+  }
   note.textContent = message;
   setTimeout(() => { if (note.textContent === message) note.textContent = ''; }, 4000);
 }
 
 let last = performance.now();
+let time = 0;
+const tossTime = .86;
+const hopTime = .46;
+
+// The first arc starts at the composer. Each hop loses height as the
+// stone travels left, with a splash at each contact with the water.
+function toss(p, previous, w, h, surface, landing) {
+  const { x, y, hops, height, span } = p.launch;
+  const first = Math.min(w-16, landing + w*span);
+  const phase = (p.age-tossTime)/hopTime;
+  const hop = Math.floor(phase);
+  if (hop >= 0 && hop > Math.floor((previous-tossTime)/hopTime)) {
+    scene.splash((first+(landing-first)*hop/hops)/w,time);
+  }
+  if (phase >= hops) {
+    p.stone.remove();
+    p.el.style.visibility = '';
+    p.age = 0;
+    p.launch = null;
+    return;
+  }
+  if (phase < 0) {
+    const t = p.age/tossTime;
+    p.x = x*w + (first-x*w)*t;
+    p.y = y*h + (surface-y*h)*t - 4*t*(1-t)*h*(y-waterline+.19)*.56;
+  } else {
+    const t = phase-hop;
+    p.x = first+(landing-first)*phase/hops;
+    p.y = surface - 4*t*(1-t)*h*height*(.62**hop);
+  }
+  p.stone.style.transform = `translate(${p.x-14}px,${p.y-9}px) rotate(${-p.age*540}deg)`;
+}
+
+function position(p, dt) {
+  const w = innerWidth, h = innerHeight;
+  const width = p.el.offsetWidth, height = p.el.offsetHeight;
+  const surface = waterline * h;
+  const start = width/2 + (w-width)*p.lane;
+  const duration = p.lifetime * sizeOf(p.skips);
+  let fade = 0;
+  let scale = 1;
+  if (p.launch) {
+    const previous = p.age;
+    p.age += dt;
+    toss(p,previous,w,h,surface,start);
+    if (p.launch) return false;
+  }
+  if (p.bounce !== undefined) {
+    const previous = p.bounce;
+    p.bounce += dt;
+    const arc = Math.floor(p.bounce);
+    const phase = p.bounce - arc;
+    if (arc > Math.floor(previous)) scene.splash(p.x/w,time);
+    p.x = Math.max(width/2,w*(p.beforeSkip.x - .05*p.bounce));
+    p.y = surface - h*.16*4*phase*(1-phase)/(arc+1);
+    if (arc === 0) p.y += (p.beforeSkip.y*h-surface)*(1-phase);
+    if (arc >= 2) {
+      p.bounce = undefined;
+      p.age = 0;
+      p.origin = p.x/w;
+    }
+  } else {
+    p.age += dt;
+    const drift = p.age;
+    if (p.origin === undefined) scale = 1 - .93*(1-Math.min(1,drift/.55))**3;
+    // Let the current carry some thoughts farther than others. Eddies
+    // pull them up and down independently of how soon they fade.
+    const progress = Math.min(1,drift/duration);
+    const wave = progress * p.waves * 2*Math.PI + p.phase;
+    const origin = p.origin === undefined ? start : Math.max(width/2, Math.min(w-width/2,p.origin*w));
+    const travel = progress + .043*Math.sin(wave)*Math.sin(Math.PI*progress);
+    const settle = 1 - Math.exp(-drift*.55);
+    const channel = Math.max(0,h*.33 - height/2);
+    const level = p.depth*(.54 + .46*progress) + .066*Math.sin(wave) + .055*progress**4;
+    // Keep the whole line readable even when it fills a phone screen.
+    const room = Math.max(0,origin-width/2);
+    p.x = origin - room*travel*p.distance;
+    p.y = surface + Math.sin(drift*5)*9*Math.exp(-drift)
+      + settle*Math.min(channel, h*Math.max(.012, level));
+    fade = progress**3.2;
+  }
+  p.el.style.transform = `translate(${Math.round(p.x-width/2)}px,${Math.round(p.y-height/2)}px) scale(${scale})`;
+  p.el.style.opacity = 1-fade;
+  return fade >= 1;
+}
+
 function tick(now) {
-  const dt = Math.min((now - last) / 1000, 0.05);
+  const dt = Math.max(0, Math.min((now-last)/1000,.05));
   last = now;
-  const h = river.clientHeight;
-  for (let i = falling.length - 1; i >= 0; i--) {
-    const p = falling[i];
-    p.y += p.speed * dt;
-    p.el.style.top = p.y + 'px';
-    if (p.y > h - 120) p.el.style.opacity = String(Math.max(0, 1 - (p.y - (h - 120)) / 110));
-    if (p.y > h) { p.el.remove(); falling.splice(i, 1); }
+  time += dt;
+  scene.draw(time);
+  for (let i=falling.length-1; i>=0; i--) {
+    if (position(falling[i],dt)) {
+      falling[i].el.remove();
+      falling.splice(i,1);
+    }
   }
   requestAnimationFrame(tick);
 }
-requestAnimationFrame(tick);
+const motion = document.getElementById('motion');
+motion.hidden = !reduced;
+motion.onclick = () => {
+  motion.hidden = true;
+  reduced = false;
+  for (const el of river.querySelectorAll('.pebble')) {
+    const p = staticThoughts.get(el);
+    clearTimeout(p.timeout);
+    p.el.style.left = p.el.style.top = '0';
+    falling.push(p);
+  }
+  last = performance.now();
+  requestAnimationFrame(tick);
+  if (!API && !falling.length) sample(0);
+};
+if (reduced) scene.draw(0);
+else requestAnimationFrame(tick);
+
+function sample(age) {
+  spawn({ id: 'local-' + Math.random(), body: ambient[ambientIdx++ % ambient.length] }, age);
+}
+if (!API) {
+  sample(7);
+  sample(2);
+}
 
 setInterval(() => {
   if (queue.length) {
@@ -238,9 +385,9 @@ setInterval(() => {
     queued.delete(next.id);
     if (!shown.has(next.id)) { shown.add(next.id); spawn(next); }
   } else if (!API) {
-    spawn({ id: 'local-' + Math.random(), body: ambient[ambientIdx++ % ambient.length], skips: 0 });
+    if (!falling.some(p => p.launch || p.age < 1.8)) sample(0);
   }
-}, 3200);
+}, API ? 3200 : 5200);
 
 /* ------------------------------------------------------------------
    Polling that breathes with the river.
@@ -335,23 +482,16 @@ const SKIP_REFUSALS = {
 
 async function cast() {
   const body = input.value.trim();
-  if (!body) return;
+  if (!body || castBtn.disabled) return;
   castBtn.disabled = true;
 
   input.value = '';
+  if (matchMedia('(pointer: coarse)').matches) input.blur();
 
   if (!API) {
-    const ghost = document.createElement('div');
-    ghost.className = 'sinker';
-    ghost.textContent = body;
-    document.body.appendChild(ghost);
-    setTimeout(() => ghost.remove(), 1700);
-
-    const n = (parseInt(lsGet('snd_released') || '0', 10) || 0) + 1;
-    lsSet('snd_released', String(n));
-    note.textContent = `you have released ${n === 1 ? 'one thought' : n + ' thoughts'}`;
+    spawn({ body });
     castBtn.disabled = false;
-    input.focus();
+    if (!matchMedia('(pointer: coarse)').matches) input.focus();
     return;
   }
 
@@ -387,7 +527,7 @@ async function cast() {
   }
   setTimeout(() => { if (note.textContent.startsWith('the river')) note.textContent = ''; }, 4000);
   castBtn.disabled = false;
-  input.focus();
+  if (!matchMedia('(pointer: coarse)').matches) input.focus();
 }
 
 castBtn.addEventListener('click', cast);
@@ -396,7 +536,7 @@ input.addEventListener('keydown', e => { if (e.key === 'Enter') cast(); });
 if (API) {
   poll();
 } else {
-  note.textContent = 'local demo — pebbles cast here sink on this device and are gone';
+  note.textContent = 'Local demo · Only you can see your casts';
 }
 </script>
 </body>
