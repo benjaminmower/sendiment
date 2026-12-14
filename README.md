@@ -2,10 +2,9 @@
 
 cast your thoughts into the river of consciousness
 
-A single text box. Type a thought, cast it in, and watch it sink — yours
-and everyone else's, drifting down the same shared river. Thoughts fade
-and disappear on their own; skipping one (clicking it) buys it a little
-more time before it goes under.
+Cast a thought and watch the stone skip across the river. The words
+drift left and break apart at the edge. Tap someone else's thought
+to skip it again and keep it in the shared river longer.
 
 Localhost runs a private demo. Hosted pages connect to the shared Cloudflare Worker. Add
 `?demo` to the URL for a private river with sample thoughts. In demo mode

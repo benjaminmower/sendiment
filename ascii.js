@@ -1,6 +1,6 @@
 // One terminal cell per character. Compose the landscape back to front
 // on a text grid, then cache it while the water and stars animate.
-export function asciiRiver(canvas, waterline) {
+export function asciiRiver(canvas, waterline, flowRate) {
   const w = innerWidth, h = innerHeight;
   const ratio = Math.min(2, devicePixelRatio);
   const size = Math.max(11, Math.min(18, Math.round(w / 80)));
@@ -100,7 +100,7 @@ export function asciiRiver(canvas, waterline) {
   const currents = [];
   for (let row=0; row<(h-line)/size; row++) {
     const depth = row*size/(h-line);
-    const speed = 1.5+random()*3.5;
+    const speed = flowRate*(1.5+random()*3.5);
     const offset = floor(random()*6);
     for (let i=0; i<cols+10; i+=8) {
       if (row && random()>Math.max(.06,.85-depth*1.9)) continue;

@@ -2,6 +2,7 @@ import { asciiRiver } from './ascii.js';
 
 // Draw at a low, integer resolution and let CSS enlarge the pixels.
 export const waterline = 0.49;
+export const flowRate = 0.85;
 
 export function landscape(canvas, ascii) {
   const screen = canvas.getContext('2d');
@@ -114,7 +115,7 @@ export function landscape(canvas, ascii) {
   let renderText;
   function resize() {
     last = -1;
-    if (ascii) renderText = asciiRiver(canvas, waterline);
+    if (ascii) renderText = asciiRiver(canvas, waterline, flowRate);
     else {
       renderText = null;
       paint();
@@ -153,7 +154,7 @@ export function landscape(canvas, ascii) {
     rect(0,line,w,1,'#ffce9b');
     for (let i=0; i<w*1.6; i++) {
       const depth = random()**2;
-      const x = (random()*(w+24)-time*(5+random()*10)%(w+24)+w+24)%(w+24)-12;
+      const x = (random()*(w+24)-time*flowRate*(5+random()*10)%(w+24)+w+24)%(w+24)-12;
       const glow = abs(x-sun)<(1-depth)*(.03+random()*.1)*w;
       ctx.globalAlpha = (.55+.35*sin(time*2+i))*(1-depth);
       rect(x,line+depth*h*.38,1+random()*12,1,glow?'#ffdd94':depth<.18?'#ffaab0':'#79bde5');
@@ -161,7 +162,7 @@ export function landscape(canvas, ascii) {
     ctx.globalAlpha = 1;
     // Tile a closer bed of pebbles moving faster than the far bank.
     for (let i=0; i<w/3; i++) {
-      const x = (random()*w - (time*4)%w + w)%w;
+      const x = (random()*w - (time*flowRate*4)%w + w)%w;
       const radius = round(1+random()*4);
       const y = h - random()*5;
       disc(x,y,radius,'#283961');
